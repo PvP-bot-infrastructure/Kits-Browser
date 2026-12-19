@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "kits_browser",
+	"version": "${version}",
+	"name": "Kits Browser",
+	"description": "Adds /pvpbot kit login, logout, upload, download and website: shares kits with the site's public kit library.",
+	"authors": [
+		"stepan1411"
+	],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/kits_browser/icon.png",
+	"environment": "server",
+	"entrypoints": {
+		"main": [
+			"ru.stepan1411.kits_browser.KitsBrowser"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*",
+		"pvp-bot": "*"
+	}
+}
