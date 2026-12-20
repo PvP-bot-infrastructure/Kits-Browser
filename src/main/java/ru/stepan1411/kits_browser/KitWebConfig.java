@@ -16,7 +16,7 @@ import java.nio.file.Path;
  */
 final class KitWebConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    static final String DEFAULT_SITE = "http://localhost:32481";
+    static final String DEFAULT_SITE = "http://localhost:32616";
 
     private final Path path;
     private String site = DEFAULT_SITE;
