@@ -16,7 +16,7 @@ import java.nio.file.Path;
  */
 final class KitWebConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    static final String DEFAULT_SITE = "http://localhost:32616";
+    static final String DEFAULT_SITE = "https://stepan1411.site";
 
     private final Path path;
     private String site = DEFAULT_SITE;
@@ -38,7 +38,8 @@ final class KitWebConfig {
                     Files.readString(config.path, StandardCharsets.UTF_8)).getAsJsonObject();
             if (root.has("site")) {
                 String value = root.get("site").getAsString().trim();
-                if (!value.isEmpty()) {
+                // Old dev configs pointed at localhost; keep them working against the public backend.
+                if (!value.isEmpty() && !isLocalSite(value)) {
                     config.site = value;
                 }
             }
@@ -52,6 +53,16 @@ final class KitWebConfig {
             KitsBrowser.LOGGER.warn("Could not read {}: {}", config.path, exception.getMessage());
         }
         return config;
+    }
+
+    private static boolean isLocalSite(String value) {
+        try {
+            String host = java.net.URI.create(value).getHost();
+            return host == null || host.equalsIgnoreCase("localhost")
+                    || host.equals("127.0.0.1") || host.equals("::1") || host.equals("[::1]");
+        } catch (IllegalArgumentException exception) {
+            return true;
+        }
     }
 
     String site() {

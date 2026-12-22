@@ -152,9 +152,21 @@ final class KitWebCommands {
     private static int login(CommandContext<CommandSourceStack> context, KitWebConfig config) {
         CommandSourceStack source = context.getSource();
         MinecraftServer server = source.getServer();
+        // Sent to the site so the account's "Authorized servers" list can name this server.
+        String motd = server.getMotd();
+        String serverName = motd == null ? "" : motd.strip();
+        if (serverName.isEmpty()) {
+            serverName = "Minecraft server";
+        }
+        if (serverName.length() > 64) {
+            serverName = serverName.substring(0, 64);
+        }
+        final String reportedName = serverName;
         CompletableFuture.supplyAsync(() -> {
             try {
-                return KitWebClient.post(config.site(), "/api/auth/device", null, null);
+                JsonObject body = new JsonObject();
+                body.addProperty("server", reportedName);
+                return KitWebClient.post(config.site(), "/api/auth/device", null, body);
             } catch (KitWebClient.Failure failure) {
                 throw new CompletionException(new KitWebClient.Failure(failure.getMessage()));
             }
@@ -261,11 +273,14 @@ final class KitWebCommands {
             body.addProperty("name", kitName);
             body.add("kit", kit);
             JsonObject reply = KitWebClient.post(config.site(), "/api/kits", config.token(), body);
+            if (reply.has("code")) {
+                return reply.get("code").getAsString();
+            }
             return reply.has("id") ? reply.get("id").getAsString() : "";
-        }, id -> {
+        }, code -> {
             kitsFetchedAt = 0L;
             refreshRemoteKits(config);
-            return "Published kit " + kitName + " (" + items + " items) to "
+            return "Published kit " + kitName + " (" + items + " items, ID " + code + ") to "
                     + config.site() + "/kits.";
         });
         return 1;
@@ -297,7 +312,8 @@ final class KitWebCommands {
                     JsonObject kit = element.getAsJsonObject();
                     String kitId = kit.has("id") ? kit.get("id").getAsString() : "";
                     String kitName = kit.has("name") ? kit.get("name").getAsString() : "";
-                    if (kitId.equals(query) || kitName.equalsIgnoreCase(query)) {
+                    String kitCode = kit.has("code") ? kit.get("code").getAsString() : "";
+                    if (kitId.equals(query) || kitName.equalsIgnoreCase(query) || kitCode.equalsIgnoreCase(query)) {
                         id = kitId;
                         break;
                     }
