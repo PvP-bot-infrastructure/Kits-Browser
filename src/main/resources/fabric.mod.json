@@ -3,7 +3,7 @@
 	"id": "kits_browser",
 	"version": "${version}",
 	"name": "Kits Browser",
-	"description": "Adds /pvpbot kit login, logout, upload, download and website: shares kits with the site's public kit library.",
+	"description": "Browse, share and download PvP Bot kits. Works standalone with /kitsbrowser or alongside PvP Bot / PvP Bot Fabric.",
 	"authors": [
 		"stepan1411"
 	],
@@ -16,9 +16,9 @@
 		]
 	},
 	"depends": {
-		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.3",
-		"java": ">=25",
+		"fabricloader": ">=${loader_version}",
+		"minecraft": "${minecraft_version}",
+		"java": ">=${java_version}",
 		"fabric-api": "*"
 	}
 }

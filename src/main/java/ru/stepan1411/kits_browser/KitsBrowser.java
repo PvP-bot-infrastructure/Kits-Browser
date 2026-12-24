@@ -27,12 +27,10 @@ public class KitsBrowser implements ModInitializer {
 		// built and before any player can join.
 		CommandRegistrationCallback.EVENT.register((dispatcher, registry, selection) ->
 				KitWebCommands.install(dispatcher, CONFIG));
-		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
-			if (!KitWebCommands.install(server.getCommands().getDispatcher(), CONFIG)) {
-				LOGGER.warn("PvP Bot's /pvpbot kit command is missing; "
-						+ "Kits Browser commands are unavailable.");
-			}
-		});
+		//? if <26.4 {
+		ServerLifecycleEvents.SERVER_STARTING.register(server ->
+				KitWebCommands.install(server.getCommands().getDispatcher(), CONFIG));
+		//?}
 		LOGGER.info("Kits Browser ready. Site: {}. Account: {}.",
 				CONFIG.site(), CONFIG.loggedIn() ? CONFIG.name() : "not logged in");
 	}

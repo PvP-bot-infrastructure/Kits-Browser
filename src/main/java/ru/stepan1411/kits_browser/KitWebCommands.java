@@ -77,30 +77,69 @@ final class KitWebCommands {
         });
     }
 
-    /** Returns true once the tree holds the commands; false if /pvpbot kit is absent. */
+    /** Always installs /kitsbrowser; also extends /pvpbot kit when PvP Bot is present. */
     static boolean install(CommandDispatcher<CommandSourceStack> dispatcher, KitWebConfig config) {
+        boolean added = false;
         CommandNode<CommandSourceStack> kit = findKitNode(dispatcher);
-        if (kit == null) {
-            return false;
+        if (kit != null) {
+            added |= add(kit, Commands.literal("login")
+                    .executes(context -> login(context, config)).build());
+            added |= add(kit, Commands.literal("logout").executes(context -> logout(context, config)).build());
+            added |= add(kit, uploadNode(config));
+            added |= add(kit, downloadNode(config));
+            added |= add(kit, Commands.literal("website").executes(KitWebCommands::website).build());
         }
-        boolean added = add(kit, Commands.literal("login")
+        CommandNode<CommandSourceStack> root = dispatcher.getRoot().getChild("kitsbrowser");
+        if (root == null) {
+            root = Commands.literal("kitsbrowser")
+                    .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                    .executes(KitWebCommands::listKits)
+                    .build();
+            dispatcher.getRoot().addChild(root);
+            added = true;
+        }
+        added |= add(root, Commands.literal("login")
                 .executes(context -> login(context, config)).build());
-        added |= add(kit, Commands.literal("logout").executes(context -> logout(context, config)).build());
-        added |= add(kit, Commands.literal("upload")
+        added |= add(root, Commands.literal("logout").executes(context -> logout(context, config)).build());
+        added |= add(root, uploadNode(config));
+        added |= add(root, downloadNode(config));
+        added |= add(root, Commands.literal("website").executes(KitWebCommands::website).build());
+        added |= add(root, Commands.literal("list").executes(KitWebCommands::listKits).build());
+        added |= add(root, Commands.literal("sync").executes(KitWebCommands::syncKits).build());
+        added |= add(root, Commands.literal("create")
                 .then(Commands.argument("name", StringArgumentType.word())
-                        .suggests((context, builder) -> {
-                            String remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
-                            for (String name : KitLocal.names()) {
-                                if (remaining.isEmpty()
-                                        || name.toLowerCase(Locale.ROOT).contains(remaining)) {
-                                    builder.suggest(name);
-                                }
-                            }
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> upload(context, config)))
+                        .executes(KitWebCommands::createKit))
                 .build());
-        added |= add(kit, Commands.literal("download")
+        added |= add(root, Commands.literal("delete")
+                .then(Commands.argument("name", StringArgumentType.word())
+                        .suggests((context, builder) -> suggestLocalKits(context, builder))
+                        .executes(KitWebCommands::deleteKit))
+                .build());
+        added |= add(root, Commands.literal("give")
+                .then(Commands.argument("player", StringArgumentType.word())
+                        .suggests(KitWebCommands::suggestPlayers)
+                        .then(Commands.argument("kit", StringArgumentType.greedyString())
+                                .suggests((context, builder) -> suggestLocalKits(context, builder))
+                                .executes(KitWebCommands::giveKit)))
+                .build());
+        if (added) {
+            KitsBrowser.LOGGER.info("/kitsbrowser ready{}",
+                    kit == null ? " (standalone)" : " (+ /pvpbot kit)");
+        }
+        refreshRemoteKits(config);
+        return true;
+    }
+
+    private static CommandNode<CommandSourceStack> uploadNode(KitWebConfig config) {
+        return Commands.literal("upload")
+                .then(Commands.argument("name", StringArgumentType.word())
+                        .suggests((context, builder) -> suggestLocalKits(context, builder))
+                        .executes(context -> upload(context, config)))
+                .build();
+    }
+
+    private static CommandNode<CommandSourceStack> downloadNode(KitWebConfig config) {
+        return Commands.literal("download")
                 .then(Commands.argument("kit", StringArgumentType.greedyString())
                         .suggests((context, builder) -> {
                             refreshRemoteKits(config);
@@ -108,20 +147,36 @@ final class KitWebCommands {
                             for (String name : REMOTE_KITS.get()) {
                                 if (remaining.isEmpty()
                                         || name.toLowerCase(Locale.ROOT).contains(remaining)) {
-                                    builder.suggest(name);
+                                    builder.suggest(name, Component.literal("Kit: " + name));
                                 }
                             }
                             return builder.buildFuture();
                         })
                         .executes(context -> download(context, config)))
-                .build());
-        added |= add(kit, Commands.literal("website").executes(KitWebCommands::website).build());
-        if (added) {
-            KitsBrowser.LOGGER.info("/pvpbot kit subcommands: {}",
-                    kit.getChildren().stream().map(CommandNode::getName).collect(Collectors.joining(", ")));
+                .build();
+    }
+
+    private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestLocalKits(
+            CommandContext<CommandSourceStack> context, com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
+        String remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
+        for (String name : KitStore.names(context.getSource().getServer())) {
+            if (remaining.isEmpty() || name.toLowerCase(Locale.ROOT).contains(remaining)) {
+                builder.suggest(name, Component.literal("Kit: " + name));
+            }
         }
-        refreshRemoteKits(config);
-        return true;
+        return builder.buildFuture();
+    }
+
+    private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestPlayers(
+            CommandContext<CommandSourceStack> context, com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
+        String remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
+        for (ServerPlayer player : context.getSource().getServer().getPlayerList().getPlayers()) {
+            String name = player.getScoreboardName();
+            if (remaining.isEmpty() || name.toLowerCase(Locale.ROOT).contains(remaining)) {
+                builder.suggest(name, Component.literal("Player: " + name));
+            }
+        }
+        return builder.buildFuture();
     }
 
     /** Idempotent: install runs from the command event and again at server start. */
@@ -253,12 +308,13 @@ final class KitWebCommands {
             failure(source, "Log in first: /pvpbot kit login");
             return 0;
         }
-        JsonObject kit = KitLocal.find(name);
+        MinecraftServer server = source.getServer();
+        JsonObject kit = KitStore.find(server, name);
         if (kit == null) {
-            List<String> available = KitLocal.names();
-            failure(source, "No kit '" + name + "' in " + KitLocal.file()
+            List<String> available = KitStore.names(server);
+            failure(source, "No kit '" + name + "' in " + KitStore.ownFile()
                     + (available.isEmpty()
-                    ? ". Create one with /pvpbot kit create <name>."
+                    ? ". Create one with /kitsbrowser create <name>."
                     : ". Available: " + String.join(", ", available)));
             return 0;
         }
@@ -283,6 +339,83 @@ final class KitWebCommands {
             return "Published kit " + kitName + " (" + items + " items, ID " + code + ") to "
                     + config.site() + "/kits.";
         });
+        return 1;
+    }
+
+    private static int listKits(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        MinecraftServer server = source.getServer();
+        KitStore.sync(server);
+        List<String> names = KitStore.names(server);
+        if (names.isEmpty()) {
+            success(source, "No kits yet. Create one with /kitsbrowser create <name> or /kitsbrowser download <name or ID>.");
+        } else {
+            success(source, "Kits (" + names.size() + "): " + String.join(", ", names));
+        }
+        return names.isEmpty() ? 0 : 1;
+    }
+
+    private static int syncKits(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        MinecraftServer server = source.getServer();
+        KitStore.sync(server);
+        List<String> names = KitStore.names(server);
+        success(source, "Synced kits from PvP Bot / PvP Bot Fabric. Stored in " + KitStore.ownFile()
+                + " (" + names.size() + "): " + String.join(", ", names));
+        return 1;
+    }
+
+    private static int createKit(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            failure(source, "Only a player can create a kit from their inventory.");
+            return 0;
+        }
+        String name = StringArgumentType.getString(context, "name").trim();
+        if (!name.matches("[A-Za-z0-9_-]{1,32}")) {
+            failure(source, "Kit name must use 1-32 letters, digits, _ or -.");
+            return 0;
+        }
+        JsonObject kit = KitSnapshot.createFromInventory(name, player);
+        int items = kit.getAsJsonArray("items").size();
+        if (items == 0) {
+            failure(source, "Your inventory is empty.");
+            return 0;
+        }
+        KitStore.put(source.getServer(), name, kit);
+        success(source, "Created kit " + name + " (" + items + " items) in " + KitStore.ownFile() + ".");
+        return 1;
+    }
+
+    private static int deleteKit(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        String name = StringArgumentType.getString(context, "name").trim();
+        if (!KitStore.delete(source.getServer(), name)) {
+            failure(source, "Kit not found: " + name);
+            return 0;
+        }
+        success(source, "Deleted kit " + name + " from " + KitStore.ownFile() + ".");
+        return 1;
+    }
+
+    private static int giveKit(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        MinecraftServer server = source.getServer();
+        String playerName = StringArgumentType.getString(context, "player");
+        String kitName = StringArgumentType.getString(context, "kit").trim();
+        ServerPlayer target = server.getPlayerList().getPlayerByName(playerName);
+        if (target == null) {
+            failure(source, "Player not found: " + playerName);
+            return 0;
+        }
+        JsonObject kit = KitStore.find(server, kitName);
+        if (kit == null) {
+            failure(source, "Kit not found: " + kitName);
+            return 0;
+        }
+        int count = KitSnapshot.apply(kit, target);
+        success(source, "Gave kit " + kit.get("name").getAsString() + " (" + count + " items) to " + target.getScoreboardName() + ".");
         return 1;
     }
 

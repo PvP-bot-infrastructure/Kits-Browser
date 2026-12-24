@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +23,39 @@ final class KitSnapshot {
     private static final int OFFHAND_SLOT = 150;
 
     private KitSnapshot() {
+    }
+
+    /** Snapshots the player's inventory into a PvP Bot format kit. */
+    static JsonObject createFromInventory(String name, ServerPlayer player) {
+        RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE,
+                player.level().getServer().registryAccess());
+        JsonArray items = new JsonArray();
+        for (int slot = 0; slot < 36; slot++) {
+            addEncoded(items, ops, player.getInventory().getItem(slot), slot);
+        }
+        addEncoded(items, ops, player.getItemBySlot(EquipmentSlot.HEAD), ARMOR_HEAD);
+        addEncoded(items, ops, player.getItemBySlot(EquipmentSlot.CHEST), ARMOR_CHEST);
+        addEncoded(items, ops, player.getItemBySlot(EquipmentSlot.LEGS), ARMOR_LEGS);
+        addEncoded(items, ops, player.getItemBySlot(EquipmentSlot.FEET), ARMOR_FEET);
+        addEncoded(items, ops, player.getItemBySlot(EquipmentSlot.OFFHAND), OFFHAND_SLOT);
+        JsonObject kit = new JsonObject();
+        kit.addProperty("name", name);
+        kit.add("items", items);
+        return kit;
+    }
+
+    private static void addEncoded(JsonArray items, RegistryOps<JsonElement> ops, ItemStack stack, int slot) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        JsonElement encoded = ItemStack.CODEC.encodeStart(ops, stack).result().orElse(null);
+        if (encoded == null) {
+            return;
+        }
+        JsonObject entry = new JsonObject();
+        entry.addProperty("slot", slot);
+        entry.add("stack", encoded);
+        items.add(entry);
     }
 
     /** Replaces the player's inventory with the kit. Returns how many items landed. */
