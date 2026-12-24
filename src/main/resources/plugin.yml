@@ -1,7 +1,7 @@
 name: KitsBrowser
 version: '${version}'
 main: ru.stepan1411.kits_browser.KitsBrowser
-api-version: '${api_version}'
+api-version: '1.20'
 description: Browse, share and download kits. Standalone /kitsbrowser command.
 author: stepan1411
 commands:

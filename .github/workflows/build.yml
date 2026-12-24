@@ -13,7 +13,7 @@ jobs:
       - name: setup jdk
         uses: actions/setup-java@v5
         with:
-          java-version: '21'
+          java-version: '17'
           distribution: 'microsoft'
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
@@ -27,6 +27,6 @@ jobs:
       - name: upload jar
         uses: actions/upload-artifact@v7
         with:
-          name: kits-browser-paper-1.21-26.4.1
+          name: kits-browser-paper-1.20.1-26.4.1
           path: artifact/*.jar
           if-no-files-found: error
