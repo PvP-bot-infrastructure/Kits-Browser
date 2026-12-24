@@ -1,14 +1,14 @@
-# Automatically build the project and run any configured tests for every push
-# and submitted pull request. This can help catch issues that only occur on
-# certain platforms or Java versions, and provides a first line of defence
-# against bad commits.
-
 name: build
+
 on: [pull_request, push]
 
 jobs:
   build:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.21.11', '26.1.2', '26.2', '26.3', '26.4.1']
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
@@ -21,10 +21,16 @@ jobs:
           distribution: 'microsoft'
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
-      - name: build
-        run: ./gradlew build
-      - name: capture build artifacts
+      - name: build ${{ matrix.version }}
+        run: ./gradlew :${{ matrix.version }}:build --console=plain
+      - name: collect jar
+        run: |
+          mkdir -p artifact
+          cp versions/${{ matrix.version }}/build/libs/kits_browser-*.jar artifact/
+          rm -f artifact/*-sources.jar
+      - name: upload ${{ matrix.version }} jar
         uses: actions/upload-artifact@v7
         with:
-          name: Artifacts
-          path: build/libs/
+          name: kits-browser-paper-${{ matrix.version }}
+          path: artifact/*.jar
+          if-no-files-found: error

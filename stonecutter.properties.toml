@@ -1,0 +1,29 @@
+mod.id = "kits_browser"
+mod.name = "KitsBrowser"
+mod.group = "ru.stepan1411"
+mod.version = "1.0.0"
+
+["1.21.11"]
+paper_api = "1.21.11-R0.1-SNAPSHOT"
+api_version = "1.21"
+java_version = 21
+
+["26.1.2"]
+paper_api = "26.1.2.build.74-stable"
+api_version = "26.1"
+java_version = 25
+
+["26.2"]
+paper_api = "26.2.build.135-stable"
+api_version = "26.2"
+java_version = 25
+
+["26.3"]
+paper_api = "26.3.build.278-stable"
+api_version = "26.3"
+java_version = 25
+
+["26.4.1"]
+paper_api = "26.4.1.build.88-beta"
+api_version = "26.4"
+java_version = 25

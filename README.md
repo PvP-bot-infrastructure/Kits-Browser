@@ -1,60 +1,42 @@
-# Kits Browser
+# Kits Browser — Paper
 
-Аддон к [PvP Bot](https://github.com/stepan1411) для Minecraft 26.3 (Fabric). Добавляет в существующую команду
-`/pvpbot kit` работу с общим каталогом китов на сайте `stepan1411`:
+Standalone Paper/Spigot plugin port of Kits Browser for Minecraft **1.21.11 – 26.4.1**.
 
-| Команда | Что делает |
+It provides its own `/kitsbrowser` kit system and connects to the public kit library at [stepan1411.site/kits](https://stepan1411.site/kits). No other plugins are required.
+
+## Commands
+
+`/kitsbrowser` requires `kitsbrowser.admin` (operators by default).
+
+| Command | Description |
 |---|---|
-| `/pvpbot kit login` | печатает ссылку на сайт; вход происходит в браузере, сервер получает токен сам |
-| `/pvpbot kit logout` | отзывает токен на сайте и забывает его локально |
-| `/pvpbot kit upload <имя>` | публикует кит с этим именем из `config/pvpbot/kits.json` (Tab подсказывает имена) |
-| `/pvpbot kit download <имя или id>` | скачивает кит и кладёт его в инвентарь игрока |
-| `/pvpbot kit website` | ссылка на каталог в чате (кликабельная) |
+| `/kitsbrowser list` | Lists all kits |
+| `/kitsbrowser sync` | Converts kits from `plugins/pvpbot/kits.json` / `config/pvpbot/kits.json` into `plugins/KitsBrowser/kits.json` |
+| `/kitsbrowser create <name>` | Saves your current inventory as a kit |
+| `/kitsbrowser delete <name>` | Deletes a kit |
+| `/kitsbrowser give <player> <kit>` | Gives a kit to a player |
+| `/kitsbrowser login` | Prints a login link to connect the server to your account |
+| `/kitsbrowser logout` | Signs the server out |
+| `/kitsbrowser upload <name>` | Publishes a local kit to the website |
+| `/kitsbrowser download <name or ID>` | Downloads a kit and gives it to you |
+| `/kitsbrowser website` | Sends a clickable link to the kit library in chat |
 
-Команды наследуют права `/pvpbot` (`LEVEL_GAMEMASTERS`), то есть доступны операторам.
-`/pb` работает так же.
+## Files
 
-## Установка
+- `plugins/KitsBrowser/kitsbrowser.json` — site URL and login session.
+- `plugins/KitsBrowser/kits.json` — local kits in PvP Bot JSON format.
+- Source kits are read from `plugins/pvpbot/kits.json` and `config/pvpbot/kits.json` (PvP Bot and PvP Bot Fabric formats, including SNBT conversion).
 
-1. На сервер: `pvp-bot` (вместе с `cbots`), `fabric-api` и `kits_browser-1.0.0.jar` в `mods/`.
-2. Адрес сайта — в `config/kitsbrowser.json` (создаётся при первом запуске):
+## Building
 
-```json
-{
-  "site": "http://localhost:32616",
-  "name": "",
-  "token": ""
-}
-```
-
-`site` — адрес сайта Stepan1411 (без слэша на конце). `name` и `token` мод заполняет сам после
-`/pvpbot kit login`; вручную их трогать не нужно. На публичном сервере укажите реальный адрес
-(http/https), например `https://stepan1411.site`.
-
-4. Аккаунт создаётся на сайте (`/kits` → «Sign in» → «Create account») или входом через Google,
-   если на сайте настроен `google.properties`.
-
-## Как это работает
-
-- Кит — тот же JSON, что у PvP Bot: `{"name":"...","items":[{"slot":0,"stack":{...}}]}`.
-  Слоты `0..35` — инвентарь, `100..103` — броня, `150` — оффхенд.
-- `/pvpbot kit upload <имя>` не снимает инвентарь игрока: мод берёт готовый кит по имени из
-  `config/pvpbot/kits.json` (тот же файл, что пишет `/pvpbot kit create`) и публикует его.
-  Поэтому публиковать можно и из консоли, а кит не зависит от того, что надето на игроке.
-- Скачивание заменяет инвентарь игрока выбранным китом и увеличивает счётчик скачиваний на сайте.
-- Загрузка и скачивание требуют входа; лайки ставятся на сайте.
-- HTTP-вызовы идут в фоновом потоке, инвентарь и конфиг меняются только в основном потоке сервера,
-  так что команда не подвешивает тик.
-
-## Сборка
+Jars are built with Stonecutter for each Paper version:
 
 ```powershell
-.\gradlew.bat build
+.\gradlew.bat chiseledBuild
 ```
 
-Готовый мод: `build\libs\kits_browser-1.0.0.jar` (исходники — `-sources.jar`).
+Output: `versions/<version>/build/libs/kits_browser-1.0.0+<version>.jar` for `1.21.11`, `26.1.2`, `26.2`, `26.3` and `26.4.1`.
 
-## API сайта
+## License
 
-Мод использует только `/api/auth/*` и `/api/kits/*`; описание эндпоинтов — в README проекта
-`stepan1411`, раздел «Библиотека китов».
+All-Rights-Reserved (see `LICENSE`).

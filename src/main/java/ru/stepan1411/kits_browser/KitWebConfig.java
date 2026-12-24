@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.fabricmc.loader.api.FabricLoader;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -27,9 +26,8 @@ final class KitWebConfig {
         this.path = path;
     }
 
-    static KitWebConfig load() {
-        KitWebConfig config = new KitWebConfig(
-                FabricLoader.getInstance().getConfigDir().resolve("kitsbrowser.json"));
+    static KitWebConfig load(Path dataDir) {
+        KitWebConfig config = new KitWebConfig(dataDir.resolve("kitsbrowser.json"));
         if (!Files.isRegularFile(config.path)) {
             return config;
         }

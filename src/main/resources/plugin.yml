@@ -1,0 +1,15 @@
+name: KitsBrowser
+version: '${version}'
+main: ru.stepan1411.kits_browser.KitsBrowser
+api-version: '${api_version}'
+description: Browse, share and download kits. Standalone /kitsbrowser command.
+author: stepan1411
+commands:
+  kitsbrowser:
+    description: Kits Browser main command
+    usage: /kitsbrowser <list|sync|create|delete|give|login|logout|upload|download|website>
+    permission: kitsbrowser.admin
+permissions:
+  kitsbrowser.admin:
+    description: Allows using /kitsbrowser
+    default: op

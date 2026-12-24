@@ -1,43 +1,41 @@
 package ru.stepan1411.kits_browser;
 
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.minecraft.resources.Identifier;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.java.JavaPlugin;
 
-/**
- * Kits Browser: adds login/logout/upload/download/website under PvP Bot's
- * /pvpbot kit command and talks to the stepan1411 site's kit library.
- */
-public class KitsBrowser implements ModInitializer {
-	public static final String MOD_ID = "kits_browser";
-	public static final String VERSION = "1.0.0";
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+import java.nio.file.Path;
 
-	static KitWebConfig CONFIG;
+/** Kits Browser Paper plugin: standalone /kitsbrowser plus kit library sync. */
+public final class KitsBrowser extends JavaPlugin {
+    public static final String VERSION = "1.0.0";
+    public static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("KitsBrowser");
+    private static KitsBrowser instance;
+    private KitWebConfig config;
 
-	@Override
-	public void onInitialize() {
-		CONFIG = KitWebConfig.load();
-		// Two hooks, both idempotent: PvP Bot's own CommandRegistrationCallback
-		// listener can register after this mod's, so the "kit" node may not exist
-		// yet during that event. SERVER_STARTING runs after the whole tree is
-		// built and before any player can join.
-		CommandRegistrationCallback.EVENT.register((dispatcher, registry, selection) ->
-				KitWebCommands.install(dispatcher, CONFIG));
-		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
-			if (!KitWebCommands.install(server.getCommands().getDispatcher(), CONFIG)) {
-				LOGGER.warn("PvP Bot's /pvpbot kit command is missing; "
-						+ "Kits Browser commands are unavailable.");
-			}
-		});
-		LOGGER.info("Kits Browser ready. Site: {}. Account: {}.",
-				CONFIG.site(), CONFIG.loggedIn() ? CONFIG.name() : "not logged in");
-	}
+    public static KitsBrowser instance() {
+        return instance;
+    }
 
-	public static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
-	}
+    public KitWebConfig config() {
+        return config;
+    }
+
+    public Path dataDir() {
+        return getDataFolder().toPath();
+    }
+
+    @Override
+    public void onEnable() {
+        instance = this;
+        config = KitWebConfig.load(dataDir());
+        KitStore.setDataDir(dataDir());
+        PluginCommand command = getCommand("kitsbrowser");
+        if (command != null) {
+            KitCommands executor = new KitCommands(this);
+            command.setExecutor(executor);
+            command.setTabCompleter(executor);
+        }
+        getLogger().info("KitsBrowser ready. Site: " + config.site()
+                + ". Account: " + (config.loggedIn() ? config.name() : "not logged in") + ".");
+    }
 }
