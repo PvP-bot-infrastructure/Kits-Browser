@@ -1,6 +1,6 @@
 # Kits Browser — Paper
 
-Standalone Paper/Spigot plugin port of Kits Browser for Minecraft **1.21.11 – 26.4.1**.
+Standalone Paper/Spigot plugin port of Kits Browser for Minecraft **1.21.1 – 26.4.1** (one jar for all versions).
 
 It provides its own `/kitsbrowser` kit system and connects to the public kit library at [stepan1411.site/kits](https://stepan1411.site/kits). No other plugins are required.
 
@@ -29,13 +29,11 @@ It provides its own `/kitsbrowser` kit system and connects to the public kit lib
 
 ## Building
 
-Jars are built with Stonecutter for each Paper version:
-
 ```powershell
-.\gradlew.bat chiseledBuild
+.\gradlew.bat build
 ```
 
-Output: `versions/<version>/build/libs/kits_browser-1.0.0+<version>.jar` for `1.21.11`, `26.1.2`, `26.2`, `26.3` and `26.4.1`.
+Output: `build/libs/kits_browser-paper-1.0.0.jar` — compiled against the Paper 1.21.1 API with Java 21 bytecode and `api-version: 1.21`, verified on Paper 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4.1.
 
 ## License
 

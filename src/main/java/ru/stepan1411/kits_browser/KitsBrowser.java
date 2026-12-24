@@ -21,7 +21,7 @@ public final class KitsBrowser extends JavaPlugin {
     }
 
     public Path dataDir() {
-        return getDataFolder().toPath();
+        return getDataFolder().toPath().toAbsolutePath().normalize();
     }
 
     @Override
