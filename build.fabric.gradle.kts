@@ -32,11 +32,10 @@ java {
     withSourcesJar()
     sourceCompatibility = requiredJava
     targetCompatibility = requiredJava
+}
 
-    toolchain {
-        vendor = JvmVendorSpec.ADOPTIUM
-        languageVersion = JavaLanguageVersion.of(requiredJava.majorVersion)
-    }
+tasks.withType<JavaCompile>().configureEach {
+    options.release.set(requiredJava.majorVersion.toInt())
 }
 
 tasks {
