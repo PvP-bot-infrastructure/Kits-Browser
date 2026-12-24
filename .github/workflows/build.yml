@@ -27,6 +27,6 @@ jobs:
       - name: upload jar
         uses: actions/upload-artifact@v7
         with:
-          name: kits-browser-paper-1.21.1-26.4.1
+          name: kits-browser-paper-1.21-26.4.1
           path: artifact/*.jar
           if-no-files-found: error
