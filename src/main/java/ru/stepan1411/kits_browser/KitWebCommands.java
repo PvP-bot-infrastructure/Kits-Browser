@@ -465,6 +465,11 @@ final class KitWebCommands {
             }
             int count = KitSnapshot.apply(kit, target);
             String name = kit.has("name") ? kit.get("name").getAsString() : query;
+            if (name.matches("[A-Za-z0-9_-]{1,32}")) {
+                JsonObject saved = kit.deepCopy();
+                saved.addProperty("name", name);
+                KitStore.put(source.getServer(), name, saved);
+            }
             return "Downloaded kit " + name + " (" + count + " items).";
         });
         return 1;
