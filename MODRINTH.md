@@ -98,7 +98,6 @@ Slots `0..35` are inventory/hotbar, `100..103` are armour (helmet, chestplate, l
 
 - Kit library: [stepan1411.site/kits](https://stepan1411.site/kits)
 - Source code & issues: [github.com/PvP-bot-infrastructure/Kits-Browser](https://github.com/PvP-bot-infrastructure/Kits-Browser)
-- Documentation: [docs/](docs/README.md)
 
 ## License
 
