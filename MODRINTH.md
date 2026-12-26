@@ -1,5 +1,13 @@
 # Kits Browser
 
+<a href="https://wsrv.nl/?url=raw.githubusercontent.com/PvP-bot-infrastructure/Kits-Browser/dev-paper/docs/kb-banner.png">
+  <img src="https://wsrv.nl/?url=raw.githubusercontent.com/PvP-bot-infrastructure/Kits-Browser/dev-paper/docs/kb-banner.png&w=1200" alt="Kits Browser Paper banner" width="1200" />
+</a>
+
+<a href="https://wsrv.nl/?url=raw.githubusercontent.com/PvP-bot-infrastructure/Kits-Browser/dev-paper/src/main/resources/assets/kits_browser/icon.png">
+  <img src="https://wsrv.nl/?url=raw.githubusercontent.com/PvP-bot-infrastructure/Kits-Browser/dev-paper/src/main/resources/assets/kits_browser/icon.png&w=160" alt="Kits Browser Paper icon" width="160" />
+</a>
+
 **Share kits through a public kit library on Paper — one jar for Minecraft 1.20.1 to 26.4.1.**
 
 Kits Browser is a standalone Paper/Spigot plugin that connects your server's kits to the kit library at [stepan1411.site/kits](https://stepan1411.site/kits). It includes its own `/kitsbrowser` kit system and imports kits from PvP Bot, PvP Bot Fabric and PvpBot 4.x. No other plugins are required.
