@@ -1,13 +1,12 @@
 # Kits Browser
 
 <p align="center">
-  <a href="https://stepan1411.site/kits-browser-docs"><img src="https://wsrv.nl/?url=https%3A%2F%2Fimg.shields.io%2Fbadge%2FRead_Documentation-2ee6c4%3Fstyle%3Dfor-the-badge%26logo%3Dreadthedocs%26logoColor%3Dwhite" alt="Read Documentation"></a>
-  <a href="https://github.com/PvP-bot-infrastructure/Kits-Browser/tree/dev-fabric"><img src="https://wsrv.nl/?url=https%3A%2F%2Fimg.shields.io%2Fbadge%2FSource_Code-181717%3Fstyle%3Dfor-the-badge%26logo%3Dgithub%26logoColor%3Dwhite" alt="Source Code"></a>
-  <a href="https://stepan1411.site/kits"><img src="https://wsrv.nl/?url=https%3A%2F%2Fimg.shields.io%2Fbadge%2FKit_Library-e0715a%3Fstyle%3Dfor-the-badge%26logo%3Dgooglechrome%26logoColor%3Dwhite" alt="Kit Library"></a>
-  <a href="https://stepan1411.site/kits-browser-paper-docs"><img src="https://wsrv.nl/?url=https%3A%2F%2Fimg.shields.io%2Fbadge%2FPaper_Docs-2b2b2b%3Fstyle%3Dfor-the-badge%26logo%3Dpaper%26logoColor%3Dwhite" alt="Paper Documentation"></a>
-  <a href="https://discord.com/invite/89dgfsCby3"><img src="https://wsrv.nl/?url=https%3A%2F%2Fimg.shields.io%2Fbadge%2FDiscord-5865F2%3Fstyle%3Dfor-the-badge%26logo%3Ddiscord%26logoColor%3Dwhite" alt="Discord"></a>
+  <a href="https://stepan1411.site/kits-browser-docs"><img height="56" src="https://wsrv.nl/?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fnpm%2F%40intergrav%2Fdevins-badges%403%2Fassets%2Fcozy%2Fdocumentation%2Freadthedocs_vector.svg&h=56" alt="Read the Documentation"></a>
+  <a href="https://github.com/PvP-bot-infrastructure/Kits-Browser/tree/dev-fabric"><img height="56" src="https://wsrv.nl/?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fnpm%2F%40intergrav%2Fdevins-badges%403%2Fassets%2Fcozy%2Favailable%2Fgithub_vector.svg&h=56" alt="GitHub"></a>
+  <a href="https://stepan1411.site/kits"><img height="56" src="https://wsrv.nl/?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fnpm%2F%40intergrav%2Fdevins-badges%403%2Fassets%2Fcozy%2Fdocumentation%2Fwebsite_vector.svg&h=56" alt="Website"></a>
+  <a href="https://stepan1411.site/kits-browser-paper-docs"><img height="56" src="https://wsrv.nl/?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fnpm%2F%40intergrav%2Fdevins-badges%403%2Fassets%2Fcozy%2Fsupported%2Fpaper_vector.svg&h=56" alt="Available for Paper"></a>
+  <a href="https://discord.com/invite/89dgfsCby3"><img height="56" src="https://wsrv.nl/?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fnpm%2F%40intergrav%2Fdevins-badges%403%2Fassets%2Fcozy%2Fsocial%2Fdiscord-plural_vector.svg&h=56" alt="Discord"></a>
 </p>
-
 
 **Share kits through a public kit library — standalone or alongside PvP Bot, PvP Bot Fabric and PvpBot 4.x.**
 
