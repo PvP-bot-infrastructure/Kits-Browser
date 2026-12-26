@@ -1,0 +1,34 @@
+{
+  "pages": [
+    {
+      "id": "Home",
+      "icon": "🏠",
+      "file": "player/Home.md",
+      "title": "Home"
+    },
+    {
+      "id": "Commands",
+      "icon": "⌨️",
+      "file": "player/Commands.md",
+      "title": "Commands"
+    },
+    {
+      "id": "Kits",
+      "icon": "📦",
+      "file": "player/Kits.md",
+      "title": "Kits and storage"
+    },
+    {
+      "id": "Website",
+      "icon": "🌐",
+      "file": "player/Website.md",
+      "title": "Website"
+    },
+    {
+      "id": "FAQ",
+      "icon": "❓",
+      "file": "player/FAQ.md",
+      "title": "FAQ"
+    }
+  ]
+}
