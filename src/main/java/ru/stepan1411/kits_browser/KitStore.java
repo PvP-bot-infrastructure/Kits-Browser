@@ -14,6 +14,7 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
+import org.yaml.snakeyaml.Yaml;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -43,6 +44,10 @@ final class KitStore {
 
     private static Path sourceFile() {
         return FabricLoader.getInstance().getConfigDir().resolve("pvpbot").resolve("kits.json");
+    }
+
+    private static Path yamlSourceFile() {
+        return FabricLoader.getInstance().getConfigDir().resolve("pvpbot").resolve("kits.yml");
     }
 
     static List<String> names(MinecraftServer server) {
@@ -81,6 +86,9 @@ final class KitStore {
                 save();
             }
             if (removeFromSource(name)) {
+                removed = true;
+            }
+            if (removeFromYamlSource(yamlSourceFile(), name)) {
                 removed = true;
             }
             return removed;
@@ -138,33 +146,177 @@ final class KitStore {
     static int sync(MinecraftServer server) {
         synchronized (LOCK) {
             loadOwn();
+            int imported = 0;
             Path source = sourceFile();
-            if (!Files.isRegularFile(source)) {
-                return 0;
+            if (Files.isRegularFile(source)) {
+                try {
+                    JsonElement parsed = JsonParser.parseString(Files.readString(source, StandardCharsets.UTF_8));
+                    JsonObject root = parsed.isJsonObject() ? parsed.getAsJsonObject() : null;
+                    if (root != null) {
+                        if (root.has("kits") && root.get("kits").isJsonObject()) {
+                            imported += importPvpBot(root.getAsJsonObject("kits"));
+                        } else if (server != null) {
+                            imported += importPvpBotFabric(root, server);
+                        }
+                    }
+                } catch (Exception exception) {
+                    KitsBrowser.LOGGER.warn("Could not read {}: {}", source, exception.getMessage());
+                }
             }
-            JsonElement parsed;
-            try {
-                parsed = JsonParser.parseString(Files.readString(source, StandardCharsets.UTF_8));
-            } catch (Exception exception) {
-                KitsBrowser.LOGGER.warn("Could not read {}: {}", source, exception.getMessage());
-                return 0;
-            }
-            JsonObject root = parsed.isJsonObject() ? parsed.getAsJsonObject() : null;
-            if (root == null) {
-                return 0;
-            }
-            int imported;
-            if (root.has("kits") && root.get("kits").isJsonObject()) {
-                imported = importPvpBot(root.getAsJsonObject("kits"));
-            } else if (server != null) {
-                imported = importPvpBotFabric(root, server);
-            } else {
-                imported = 0;
+            Path yaml = yamlSourceFile();
+            if (Files.isRegularFile(yaml)) {
+                imported += importPvpBotYaml(yaml);
             }
             if (imported > 0) {
                 save();
             }
             return imported;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static int importPvpBotYaml(Path file) {
+        int changed = 0;
+        try {
+            Object parsed = new Yaml().load(Files.readString(file, StandardCharsets.UTF_8));
+            if (!(parsed instanceof Map<?, ?> root) || !(root.get("kits") instanceof Map<?, ?> kitsSection)) {
+                return 0;
+            }
+            for (Map.Entry<?, ?> kitEntry : kitsSection.entrySet()) {
+                String name = String.valueOf(kitEntry.getKey()).trim();
+                if (!name.matches("[A-Za-z0-9_-]{1,32}") || !(kitEntry.getValue() instanceof Map<?, ?> data)) {
+                    continue;
+                }
+                JsonArray items = new JsonArray();
+                Object contents = data.get("contents");
+                if (contents instanceof List<?> list) {
+                    for (int i = 0; i < list.size() && i < 36; i++) {
+                        addYamlItem(items, list.get(i), i);
+                    }
+                }
+                Object armour = data.get("armour");
+                if (armour instanceof List<?> list) {
+                    int[] slots = {103, 102, 101, 100};
+                    for (int i = 0; i < list.size() && i < 4; i++) {
+                        addYamlItem(items, list.get(i), slots[i]);
+                    }
+                }
+                addYamlItem(items, data.get("offhand"), 150);
+                if (items.size() == 0) {
+                    continue;
+                }
+                JsonObject converted = new JsonObject();
+                converted.addProperty("name", name);
+                converted.add("items", items);
+                String key = name.toLowerCase(Locale.ROOT);
+                if (!converted.equals(kits.get(key))) {
+                    kits.put(key, converted);
+                    changed++;
+                }
+            }
+        } catch (Exception exception) {
+            KitsBrowser.LOGGER.warn("Could not read {}: {}", file, exception.getMessage());
+        }
+        return changed;
+    }
+
+    private static void addYamlItem(JsonArray items, Object raw, int slot) {
+        if (!(raw instanceof String text) || text.isEmpty() || !text.startsWith("b64:")) {
+            return;
+        }
+        try {
+            JsonObject stack = stackFromBytes(java.util.Base64.getDecoder().decode(text.substring(4)));
+            if (stack == null) {
+                return;
+            }
+            JsonObject entry = new JsonObject();
+            entry.addProperty("slot", slot);
+            entry.add("stack", stack);
+            items.add(entry);
+        } catch (Exception ignored) {
+            // Unreadable item, skip it.
+        }
+    }
+
+    private static JsonObject stackFromBytes(byte[] bytes) {
+        try {
+            Map<String, Object> root = NbtBin.read(bytes);
+            JsonElement json = toJson(root);
+            if (!json.isJsonObject()) {
+                return null;
+            }
+            JsonObject stack = json.getAsJsonObject();
+            stack.remove("DataVersion");
+            return narrowEnchantments(stack);
+        } catch (Exception exception) {
+            return null;
+        }
+    }
+
+    private static JsonElement toJson(Object value) {
+        if (value instanceof Map<?, ?> map) {
+            JsonObject object = new JsonObject();
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                object.add(String.valueOf(entry.getKey()), toJson(entry.getValue()));
+            }
+            return object;
+        }
+        if (value instanceof List<?> list) {
+            JsonArray array = new JsonArray();
+            for (Object item : list) {
+                array.add(toJson(item));
+            }
+            return array;
+        }
+        if (value instanceof Number number) {
+            return new com.google.gson.JsonPrimitive(number);
+        }
+        if (value instanceof Boolean bool) {
+            return new com.google.gson.JsonPrimitive(bool);
+        }
+        return new com.google.gson.JsonPrimitive(String.valueOf(value));
+    }
+
+    private static JsonObject narrowEnchantments(JsonObject stack) {
+        if (!stack.has("components") || !stack.get("components").isJsonObject()) {
+            return stack;
+        }
+        JsonObject components = stack.getAsJsonObject("components");
+        for (String key : new String[]{"minecraft:enchantments", "minecraft:stored_enchantments"}) {
+            if (components.has(key) && components.get(key).isJsonObject()) {
+                JsonObject enchants = components.getAsJsonObject(key);
+                if (enchants.has("levels") && enchants.get("levels").isJsonObject()) {
+                    components.add(key, enchants.getAsJsonObject("levels").deepCopy());
+                }
+            }
+        }
+        return stack;
+    }
+
+    private static boolean removeFromYamlSource(Path file, String name) {
+        if (!Files.isRegularFile(file)) {
+            return false;
+        }
+        try {
+            Object parsed = new Yaml().load(Files.readString(file, StandardCharsets.UTF_8));
+            if (!(parsed instanceof Map<?, ?> root) || !(root.get("kits") instanceof Map<?, ?> kitsSection)) {
+                return false;
+            }
+            boolean removed = false;
+            java.util.Iterator<?> it = kitsSection.keySet().iterator();
+            while (it.hasNext()) {
+                if (String.valueOf(it.next()).equalsIgnoreCase(name)) {
+                    it.remove();
+                    removed = true;
+                }
+            }
+            if (removed) {
+                Files.writeString(file, new Yaml().dump(root), StandardCharsets.UTF_8);
+            }
+            return removed;
+        } catch (Exception exception) {
+            KitsBrowser.LOGGER.warn("Could not update {}: {}", file, exception.getMessage());
+            return false;
         }
     }
 

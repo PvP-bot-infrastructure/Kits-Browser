@@ -7,7 +7,7 @@ Kits Browser is a server-side Fabric addon for Minecraft **1.21.11 – 26.4** th
 ## Features
 
 - **Always available `/kitsbrowser` command** — standalone kit storage in `config/kitsbrowser/kits.json` using the PvP Bot format.
-- **Automatic kit conversion** — kits from `config/pvpbot/kits.json` (PvP Bot and PvP Bot Fabric formats, including SNBT items, armor and offhand) are converted and stored in `config/kitsbrowser/kits.json`. A kit created in PvP Bot Fabric appears in `/kitsbrowser`.
+- **Automatic kit conversion** — kits from `config/pvpbot/kits.json` (PvP Bot and PvP Bot Fabric formats, including SNBT items, armor and offhand) and `config/pvpbot/kits.yml` (PvpBot 4.x Fabric, base64 item NBT) are converted and stored in `config/kitsbrowser/kits.json`. A kit created in PvP Bot Fabric or PvpBot appears in `/kitsbrowser`.
 - **PvP Bot integration** — adds `login`, `logout`, `upload`, `download` and `website` to `/pvpbot kit` when PvP Bot is installed.
 - **Publish kits** — `/kitsbrowser upload <name>` or `/pvpbot kit upload <name>` with tab completion. The 8-character kit ID is shown in chat.
 - **Download kits** — fetch a kit by name or 8-character ID and give it to a player.

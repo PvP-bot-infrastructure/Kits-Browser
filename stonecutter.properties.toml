@@ -4,7 +4,7 @@ mod.name = "Kits Browser"
 mod.group = "ru.stepan1411"
 mod.version = "1.0.0"
 
-deps.fabric_loader = "0.19.3"
+deps.fabric_loader = "0.20.1"
 loomx.loom_version = "1.19-SNAPSHOT"
 
 ["1.21.11"]

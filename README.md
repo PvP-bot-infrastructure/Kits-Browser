@@ -61,6 +61,10 @@ The project uses [Stonecutter](https://stonecutter.kikugie.dev/) to build all su
 
 Jars are written to `versions/<version>/build/libs/kits_browser-1.0.0+<version>.jar` for `1.21.11`, `26.1`, `26.2`, `26.3` and `26.4`.
 
+### Dev server with PvpBot Fabric
+
+`./gradlew :26.3:runServer` runs `preparePvpBot`, which installs `PvpBot-Fabric-4.0.1-26.3.jar` from the project root into `run/mods/` (replacing old PVP Bot / incompatible HeroBot dev jars) before launching the dev server. `./gradlew runServer` uses the active Stonecutter version (26.3).
+
 Compatibility ranges cover patch releases: the `26.4` jar works on `26.4.x`, `26.3` on `26.3.x`, and `1.21.11` on `1.21.11.x`.
 
 ## Compatibility
