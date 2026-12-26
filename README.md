@@ -35,6 +35,18 @@ It provides its own `/kitsbrowser` kit system and connects to the public kit lib
 
 Output: `build/libs/kits_browser-paper-1.0.0.jar` — compiled against the Paper 1.20.1 API with Java 17 bytecode and `api-version: 1.20`, verified on Paper 1.20.1, 1.20.4, 1.20.6, 1.21, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4.1. On Paper 1.20.x item stacks use legacy NBT conversion; on 1.21+ the Paper JSON item codec is used automatically.
 
+### Local test server
+
+```powershell
+.\gradlew.bat runServer
+```
+
+`runServer` builds the plugin, downloads Paper, prepares `run/` (`eula.txt`, `server.properties`, plugin jar) and starts the server with console input attached. Options:
+
+```powershell
+.\gradlew.bat runServer -PpaperMcVersion=1.21.1 -PpaperPort=25566
+```
+
 ## License
 
 All-Rights-Reserved (see `LICENSE`).
