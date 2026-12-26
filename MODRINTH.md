@@ -1,5 +1,13 @@
 # Kits Browser
 
+<a href="https://wsrv.nl/?url=raw.githubusercontent.com/PvP-bot-infrastructure/Kits-Browser/dev-fabric/docs/kb-banner.png">
+  <img src="https://wsrv.nl/?url=raw.githubusercontent.com/PvP-bot-infrastructure/Kits-Browser/dev-fabric/docs/kb-banner.png&w=1200" alt="Kits Browser banner" width="1200" />
+</a>
+
+<a href="https://wsrv.nl/?url=raw.githubusercontent.com/PvP-bot-infrastructure/Kits-Browser/dev-fabric/src/main/resources/assets/kits_browser/icon.png">
+  <img src="https://wsrv.nl/?url=raw.githubusercontent.com/PvP-bot-infrastructure/Kits-Browser/dev-fabric/src/main/resources/assets/kits_browser/icon.png&w=160" alt="Kits Browser icon" width="160" />
+</a>
+
 **Share kits through a public kit library — standalone or alongside PvP Bot, PvP Bot Fabric and PvpBot 4.x.**
 
 Kits Browser is a server-side Fabric addon for Minecraft **1.21.11 – 26.4** that connects your server's kits to the kit library at [stepan1411.site/kits](https://stepan1411.site/kits). It includes its own `/kitsbrowser` kit system, so it works on its own — and automatically converts kits from PvP Bot, PvP Bot Fabric and PvpBot 4.x.
