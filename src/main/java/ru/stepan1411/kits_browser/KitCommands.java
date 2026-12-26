@@ -283,6 +283,11 @@ final class KitCommands implements CommandExecutor, TabCompleter {
                     }
                     int count = KitItems.apply(kit, player);
                     String name = kit.has("name") ? kit.get("name").getAsString() : query;
+                    if (name.matches("[A-Za-z0-9_-]{1,32}")) {
+                        JsonObject saved = kit.deepCopy();
+                        saved.addProperty("name", name);
+                        KitStore.put(name, saved);
+                    }
                     ok(sender, "Downloaded kit " + name + " (" + count + " items).");
                 });
             } catch (KitWebClient.Failure failure) {
