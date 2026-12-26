@@ -4,6 +4,14 @@
 
 Kits Browser is a standalone Paper/Spigot plugin that connects your server's kits to the kit library at [stepan1411.site/kits](https://stepan1411.site/kits). It includes its own `/kitsbrowser` kit system and imports kits from PvP Bot, PvP Bot Fabric and PvpBot 4.x. No other plugins are required.
 
+## Screenshots
+
+<img width="1440" height="809" alt="image" src="https://github.com/user-attachments/assets/c85fe50a-884f-4e62-b483-09ba020f62cf" />
+
+<img width="654" height="664" alt="image" src="https://github.com/user-attachments/assets/5484f524-ee08-4086-b2b7-69e49f15e3bf" />
+
+<img width="446" height="683" alt="image" src="https://github.com/user-attachments/assets/621167e2-9fcb-4a0f-9872-7a409f422a6b" />
+
 ## Features
 
 - **Standalone `/kitsbrowser` command** — kit storage in `plugins/KitsBrowser/kits.json` using the PvP Bot JSON format.
@@ -51,7 +59,7 @@ Kits Browser is a standalone Paper/Spigot plugin that connects your server's kit
 
 - Kit library: [stepan1411.site/kits](https://stepan1411.site/kits)
 - Source code & issues: [github.com/PvP-bot-infrastructure/Kits-Browser](https://github.com/PvP-bot-infrastructure/Kits-Browser)
-- Documentation: [docs/](docs/README.md)
+- Documentation: [stepan1411.site](https://stepan1411.site/documentation#kits-browser)
 
 ## License
 

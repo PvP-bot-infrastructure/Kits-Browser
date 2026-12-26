@@ -18,6 +18,16 @@ It provides its own `/kitsbrowser` kit system, connects to the public kit librar
 - **Download kits** — fetch a kit by name or 8-character ID, give it to a player and save it locally so it appears in `/kitsbrowser give`.
 - **Web kit library** — browse kits, preview inventories and 3D player skins, read Minecraft-style item tooltips, like kits, copy kit IDs and manage your uploads.
 
+## Screenshots
+
+> 📷 **Screenshot placeholder — kit library overview** (`docs/screenshots/kit-library.png`): kit cards, 3D player models, search and sorting.
+
+> 📷 **Screenshot placeholder — kit card and item tooltip** (`docs/screenshots/kit-card.png`): inventory preview and hovered item tooltip.
+
+> 📷 **Screenshot placeholder — player profile and My kits** (`docs/screenshots/account.png`): account dialog with profile, authorized servers and My kits.
+
+> 📷 **Screenshot placeholder — in-game commands** (`docs/screenshots/commands.png`): `/kitsbrowser list`, `give`, `download`.
+
 ## Commands
 
 `/kitsbrowser` requires `kitsbrowser.admin` (operators by default).
