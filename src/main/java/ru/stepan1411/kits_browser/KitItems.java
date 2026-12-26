@@ -100,6 +100,25 @@ final class KitItems {
         return oldToJson(root);
     }
 
+    /** Decodes an ItemStack NBT byte array (PvpBot b64: item) into a PvP Bot stack JSON. */
+    static JsonObject stackFromBytes(byte[] bytes) {
+        try {
+            Map<String, Object> root = NbtBin.read(bytes);
+            if (root.containsKey("components")) {
+                JsonElement json = toJson(root);
+                if (json.isJsonObject()) {
+                    JsonObject stack = json.getAsJsonObject();
+                    stack.remove("DataVersion");
+                    return narrowEnchantments(stack);
+                }
+                return null;
+            }
+            return oldToJson(root);
+        } catch (Exception exception) {
+            return null;
+        }
+    }
+
     static ItemStack toItem(JsonElement element) {
         if (element == null || !element.isJsonObject()) {
             return null;

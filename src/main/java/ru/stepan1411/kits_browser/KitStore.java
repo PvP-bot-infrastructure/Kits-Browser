@@ -6,6 +6,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -43,6 +45,14 @@ final class KitStore {
         if (!files.contains(config)) {
             files.add(config);
         }
+        return files;
+    }
+
+    private static List<Path> yamlSourceFiles() {
+        List<Path> files = new ArrayList<>();
+        files.add(dataDir.getParent().resolve("PvpBot").resolve("kits.yml"));
+        files.add(dataDir.getParent().resolve("pvpbot").resolve("kits.yml"));
+        files.add(dataDir.getParent().getParent().resolve("config").resolve("pvpbot").resolve("kits.yml"));
         return files;
     }
 
@@ -86,6 +96,11 @@ final class KitStore {
                     removed = true;
                 }
             }
+            for (Path yaml : yamlSourceFiles()) {
+                if (removeFromYamlSource(yaml, name)) {
+                    removed = true;
+                }
+            }
             return removed;
         }
     }
@@ -94,6 +109,11 @@ final class KitStore {
         synchronized (LOCK) {
             loadOwn();
             int changed = 0;
+            for (Path yaml : yamlSourceFiles()) {
+                if (Files.isRegularFile(yaml)) {
+                    changed += importPvpBotYaml(yaml);
+                }
+            }
             for (Path source : sourceFiles()) {
                 if (!Files.isRegularFile(source)) {
                     continue;
@@ -146,6 +166,115 @@ final class KitStore {
             }
         }
         return changed;
+    }
+
+    private static int importPvpBotYaml(Path file) {
+        int changed = 0;
+        try {
+            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file.toFile());
+            ConfigurationSection kitsSection = yaml.getConfigurationSection("kits");
+            if (kitsSection == null) {
+                return 0;
+            }
+            for (String name : kitsSection.getKeys(false)) {
+                String kitName = name.trim();
+                if (!kitName.matches("[A-Za-z0-9_-]{1,32}")) {
+                    continue;
+                }
+                ConfigurationSection kitSection = kitsSection.getConfigurationSection(name);
+                if (kitSection == null) {
+                    continue;
+                }
+                JsonArray items = new JsonArray();
+                List<?> contents = kitSection.getList("contents");
+                if (contents != null) {
+                    for (int i = 0; i < contents.size() && i < 36; i++) {
+                        addYamlItem(items, yamlItem(contents.get(i)), i);
+                    }
+                }
+                List<?> armour = kitSection.getList("armour");
+                if (armour != null) {
+                    int[] slots = {103, 102, 101, 100};
+                    for (int i = 0; i < armour.size() && i < 4; i++) {
+                        addYamlItem(items, yamlItem(armour.get(i)), slots[i]);
+                    }
+                }
+                addYamlItem(items, yamlItem(kitSection.get("offhand")), OFFHAND_SLOT);
+                if (items.size() == 0) {
+                    continue;
+                }
+                JsonObject converted = new JsonObject();
+                converted.addProperty("name", kitName);
+                converted.add("items", items);
+                String key = kitName.toLowerCase(Locale.ROOT);
+                if (!converted.equals(kits.get(key))) {
+                    kits.put(key, converted);
+                    changed++;
+                }
+            }
+        } catch (Exception exception) {
+            KitsBrowser.instance().getLogger().warning("Could not read " + file + ": " + exception.getMessage());
+        }
+        return changed;
+    }
+
+    private static final int OFFHAND_SLOT = 150;
+
+    private static Object yamlItem(Object value) {
+        return value;
+    }
+
+    private static void addYamlItem(JsonArray items, Object raw, int slot) {
+        if (!(raw instanceof String text) || text.isEmpty()) {
+            return;
+        }
+        JsonObject stack = decodePvpBotItem(text);
+        if (stack == null) {
+            return;
+        }
+        JsonObject entry = new JsonObject();
+        entry.addProperty("slot", slot);
+        entry.add("stack", stack);
+        items.add(entry);
+    }
+
+    private static JsonObject decodePvpBotItem(String text) {
+        try {
+            if (text.startsWith("b64:")) {
+                byte[] bytes = java.util.Base64.getDecoder().decode(text.substring(4));
+                return KitItems.stackFromBytes(bytes);
+            }
+        } catch (Exception ignored) {
+            // Unreadable item, skip it.
+        }
+        return null;
+    }
+
+    private static boolean removeFromYamlSource(Path file, String name) {
+        if (!Files.isRegularFile(file)) {
+            return false;
+        }
+        try {
+            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file.toFile());
+            ConfigurationSection kitsSection = yaml.getConfigurationSection("kits");
+            if (kitsSection == null) {
+                return false;
+            }
+            boolean removed = false;
+            for (String key : kitsSection.getKeys(false)) {
+                if (key.equalsIgnoreCase(name)) {
+                    kitsSection.set(key, null);
+                    removed = true;
+                }
+            }
+            if (removed) {
+                yaml.save(file.toFile());
+            }
+            return removed;
+        } catch (Exception exception) {
+            KitsBrowser.instance().getLogger().warning("Could not update " + file + ": " + exception.getMessage());
+            return false;
+        }
     }
 
     private static int importPvpBotFabric(JsonObject source) {

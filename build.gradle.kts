@@ -72,9 +72,18 @@ val prepareRun by tasks.registering {
                     "motd=KitsBrowser dev server\n"
             )
         }
+        val version = paperVersion.get()
+        val pvpBotDirs = listOf(rootProject.projectDir, rootProject.projectDir.parentFile.resolve("Kits Browser"))
+        val pvpBotJar = pvpBotDirs.asSequence()
+            .mapNotNull { it.listFiles()?.toList() }
+            .flatten()
+            .firstOrNull { it.isFile && it.name.startsWith("PvpBot-") && !it.name.contains("Fabric") && it.name.endsWith("-$version.jar") }
+        if (pvpBotJar != null) {
+            pvpBotJar.copyTo(File(runDirectory, "plugins/PvpBot.jar"), overwrite = true)
+            logger.lifecycle("Installed ${pvpBotJar.name} into run/plugins/PvpBot.jar")
+        }
         val paperFile = File(runDirectory, paperJarName)
         if (!paperFile.exists()) {
-            val version = paperVersion.get()
             val api = "https://fill.papermc.io/v3/projects/paper/versions/$version/builds"
             val body = URI.create(api).toURL().openStream().use { it.readBytes().toString(Charsets.UTF_8) }
             val match = Regex("\"server:default\"\\s*:\\s*\\{[\\s\\S]*?\"url\"\\s*:\\s*\"([^\"]+)\"").find(body)

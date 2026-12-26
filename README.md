@@ -25,7 +25,7 @@ It provides its own `/kitsbrowser` kit system and connects to the public kit lib
 
 - `plugins/KitsBrowser/kitsbrowser.json` — site URL and login session.
 - `plugins/KitsBrowser/kits.json` — local kits in PvP Bot JSON format.
-- Source kits are read from `plugins/pvpbot/kits.json` and `config/pvpbot/kits.json` (PvP Bot and PvP Bot Fabric formats, including SNBT conversion).
+- Source kits are read from `plugins/pvpbot/kits.json`, `config/pvpbot/kits.json` (PvP Bot and PvP Bot Fabric formats, including SNBT conversion) and `plugins/PvpBot/kits.yml` (new PvpBot 4.x, base64 item NBT).
 
 ## Building
 
@@ -41,7 +41,7 @@ Output: `build/libs/kits_browser-paper-1.0.0.jar` — compiled against the Paper
 .\gradlew.bat runServer
 ```
 
-`runServer` builds the plugin, downloads Paper, prepares `run/` (`eula.txt`, `server.properties`, plugin jar) and starts the server with console input attached. Options:
+`runServer` builds the plugin, downloads Paper, prepares `run/` (`eula.txt`, `server.properties`, plugin jar) and starts the server with console input attached. If `PvpBot-<version>.jar` is present in this project root or the sibling `Kits Browser` folder, it is also installed into `run/plugins/PvpBot.jar`. Options:
 
 ```powershell
 .\gradlew.bat runServer -PpaperMcVersion=1.21.1 -PpaperPort=25566
