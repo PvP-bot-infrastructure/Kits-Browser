@@ -2,7 +2,21 @@
 
 Standalone Paper/Spigot plugin port of Kits Browser for Minecraft **1.20.1 – 26.4.1** (one jar for all versions).
 
-It provides its own `/kitsbrowser` kit system and connects to the public kit library at [stepan1411.site/kits](https://stepan1411.site/kits). No other plugins are required.
+It provides its own `/kitsbrowser` kit system, connects to the public kit library at [stepan1411.site/kits](https://stepan1411.site/kits), and imports kits from PvP Bot, PvP Bot Fabric and PvpBot 4.x. No other plugins are required.
+
+![Kits Browser icon](icon.jpg)
+
+## Features
+
+- **Standalone `/kitsbrowser` kit system** — kits are stored in `plugins/KitsBrowser/kits.json` in PvP Bot JSON format.
+- **Automatic conversion** — every sync converts:
+  - `plugins/pvpbot/kits.json` and `config/pvpbot/kits.json` (PvP Bot JSON and PvP Bot Fabric SNBT formats);
+  - `plugins/PvpBot/kits.yml` (and lowercase/config folder variants) from **PvpBot 4.x** with base64 NBT items, `contents`, `armour` and `offhand`.
+  Item counts, enchantments, custom names and other components are preserved.
+- **PvpBot 4.x support** — kits saved by the PvpBot Paper plugin appear in `/kitsbrowser` (including stack counts such as 64 apples).
+- **Publish kits** — upload any local kit by name with tab completion. The 8-character kit ID is shown in chat.
+- **Download kits** — fetch a kit by name or 8-character ID, give it to a player and save it locally so it appears in `/kitsbrowser give`.
+- **Web kit library** — browse kits, preview inventories and 3D player skins, read Minecraft-style item tooltips, like kits, copy kit IDs and manage your uploads.
 
 ## Commands
 
@@ -10,22 +24,29 @@ It provides its own `/kitsbrowser` kit system and connects to the public kit lib
 
 | Command | Description |
 |---|---|
-| `/kitsbrowser list` | Lists all kits |
-| `/kitsbrowser sync` | Converts kits from `plugins/pvpbot/kits.json` / `config/pvpbot/kits.json` into `plugins/KitsBrowser/kits.json` |
+| `/kitsbrowser list` | Lists all kits (own and converted from PvP Bot, PvP Bot Fabric and PvpBot 4.x) |
+| `/kitsbrowser sync` | Converts kits from JSON and YAML source files into `plugins/KitsBrowser/kits.json` |
 | `/kitsbrowser create <name>` | Saves your current inventory as a kit |
 | `/kitsbrowser delete <name>` | Deletes a kit |
 | `/kitsbrowser give <player> <kit>` | Gives a kit to a player |
 | `/kitsbrowser login` | Prints a login link to connect the server to your account |
 | `/kitsbrowser logout` | Signs the server out |
 | `/kitsbrowser upload <name>` | Publishes a local kit to the website |
-| `/kitsbrowser download <name or ID>` | Downloads a kit and gives it to you |
+| `/kitsbrowser download <name or ID>` | Downloads a kit, gives it to you and stores it locally |
 | `/kitsbrowser website` | Sends a clickable link to the kit library in chat |
 
 ## Files
 
 - `plugins/KitsBrowser/kitsbrowser.json` — site URL and login session.
 - `plugins/KitsBrowser/kits.json` — local kits in PvP Bot JSON format.
-- Source kits are read from `plugins/pvpbot/kits.json`, `config/pvpbot/kits.json` (PvP Bot and PvP Bot Fabric formats, including SNBT conversion) and `plugins/PvpBot/kits.yml` (new PvpBot 4.x, base64 item NBT).
+- Source kits are read from `plugins/pvpbot/kits.json`, `config/pvpbot/kits.json` (PvP Bot / PvP Bot Fabric, including SNBT) and `plugins/PvpBot/kits.yml`, `plugins/pvpbot/kits.yml`, `config/pvpbot/kits.yml` (PvpBot 4.x base64 NBT).
+
+## Installation
+
+1. Put `kits_browser-paper-1.0.0.jar` into the server's `plugins/` folder.
+2. Restart the server. Kits Browser is server-side only — clients do not need it.
+3. Optionally install PvpBot 4.x; its kits are converted automatically.
+4. Run `/kitsbrowser login`, open the printed link, and sign in on the website.
 
 ## Building
 
@@ -46,6 +67,19 @@ Output: `build/libs/kits_browser-paper-1.0.0.jar` — compiled against the Paper
 ```powershell
 .\gradlew.bat runServer -PpaperMcVersion=1.21.1 -PpaperPort=25566
 ```
+
+## Documentation
+
+Full documentation is in [docs/](docs/README.md).
+
+## Compatibility
+
+| | |
+|---|---|
+| Minecraft | Paper 1.20.1 – 26.4.1 |
+| API version | 1.20 |
+| Java | 17 (1.20.x), 21 (1.21.x), 25 (26.x) |
+| Environment | Server |
 
 ## License
 
