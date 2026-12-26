@@ -89,7 +89,7 @@ final class KitItems {
         }
         byte[] bytes = stack.serializeAsBytes();
         Map<String, Object> root = NbtBin.read(bytes);
-        if (root.containsKey("components")) {
+        if (root.containsKey("components") || root.containsKey("count")) {
             JsonElement json = toJson(root);
             if (json.isJsonObject()) {
                 JsonObject copy = json.getAsJsonObject();
@@ -104,7 +104,7 @@ final class KitItems {
     static JsonObject stackFromBytes(byte[] bytes) {
         try {
             Map<String, Object> root = NbtBin.read(bytes);
-            if (root.containsKey("components")) {
+            if (root.containsKey("components") || root.containsKey("count")) {
                 JsonElement json = toJson(root);
                 if (json.isJsonObject()) {
                     JsonObject stack = json.getAsJsonObject();
